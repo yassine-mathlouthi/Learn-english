@@ -14,6 +14,21 @@
 * {
   box-sizing: border-box;
 }
+#root {
+  isolation: isolate;
+}
+.faulty-terminal-container.race-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.23;
+  mask-image: linear-gradient(#0007 0 145px, #000 290px);
+  transition: opacity 350ms;
+}
+#root:has(main[data-active='true']) .race-background {
+  opacity: 0.08;
+}
 button,
 kbd,
 .bar,

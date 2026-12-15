@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import {
@@ -24,9 +24,35 @@ import { Track, track, move } from './Track'
 import { Typing } from './Typing'
 import { Results } from './Results'
 import { useRaceAudio } from './audio'
+import FaultyTerminal from './FaultyTerminal'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
+
+const RaceBackground = memo(function RaceBackground({ active }: { active: boolean }) {
+  return (
+    <FaultyTerminal
+      className="race-background"
+      aria-hidden="true"
+      tint="#b99aff"
+      glyphs="blocks"
+      scale={1.5}
+      digitSize={1.2}
+      timeScale={0.5}
+      brightness={0.75}
+      glow={0.5}
+      persistence={0.5}
+      mouseStrength={0.5}
+      mouseGlow={0.6}
+      curvature={0.1}
+      vignette={0.25}
+      dpr={0.75}
+      pause={active}
+      mouseReact={!active}
+      clickEffect={active ? 'none' : 'glitch'}
+    />
+  )
+})
 
 function key(mode: Mode, offset: number) {
   return `type-racing:${track.id}:${modes[mode].id}:${offset}:${modes[mode].phrases}`
@@ -156,6 +182,7 @@ function App() {
   )
   return (
     <>
+      <RaceBackground active={!ready && !finished} />
       <header>
         <div className="wrap bar">
           <h1>
