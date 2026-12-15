@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import {
   Trophy,
+  Github,
+  ArrowUpRight,
   Volume2,
   VolumeX,
   Music,
@@ -333,6 +335,26 @@ function App() {
           />
         )}
       </main>
+      <footer>
+        <span>
+          Built by{' '}
+          <a
+            href="https://github.com/yassine-mathlouthi"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Yassine Mathlouthi’s GitHub profile"
+          >
+            Yassine Mathlouthi <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </span>
+        <a
+          href="https://github.com/yassine-mathlouthi/Learn-english"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Github size={16} aria-hidden="true" /> GitHub
+        </a>
+      </footer>
       <dialog ref={help}>
         <button
           className="icon"

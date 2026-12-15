@@ -16,6 +16,44 @@
 }
 #root {
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+main.wrap {
+  margin-block: 0;
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: auto;
+  padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+  background: #101014e6;
+  border-top: 1px solid #282831;
+  color: var(--muted);
+  font-size: 13px;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 5px;
+  padding-block: 7px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+footer > a {
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+}
+footer a:hover,
+footer a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
 }
 #root .race-background {
   position: fixed;
@@ -63,6 +101,7 @@ button {
 button:disabled {
   cursor: default;
 }
+footer a:focus-visible,
 button:focus-visible,
 .typing:has(input:focus-visible) {
   outline: 2px solid var(--accent);
@@ -294,7 +333,7 @@ nav button[aria-pressed='true'] {
   justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 .primary {
   background: var(--accent);
