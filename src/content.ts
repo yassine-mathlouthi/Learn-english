@@ -110,7 +110,6 @@ export const modes: Record<Mode, PhraseSet> = {
         'You can borrow my car as _ as you drive carefully.',
         'On condition that.',
         'long',
-        'far',
       ),
       blank('We are running _ of time.', 'Almost none left.', 'out', 'short'),
       blank(

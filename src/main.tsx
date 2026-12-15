@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
 import {
   Trophy,
   Volume2,
@@ -85,9 +86,12 @@ function App() {
       audio.current ??= new AudioContext()
       void audio.current.resume()
     }
+    // Reveal the input before the tap ends so mobile keyboards can open on replay.
+    flushSync(() => {
+      setStart(performance.now() + settings.countdown * 1000)
+      setPhase('countdown')
+    })
     input.current?.focus({ preventScroll: true })
-    setStart(performance.now() + settings.countdown * 1000)
-    setPhase('countdown')
   }
   useEffect(() => {
     function shortcuts(e: KeyboardEvent) {
@@ -165,7 +169,7 @@ function App() {
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" data-active={!ready && !finished}>
         <div className="toolbar">
           <nav aria-label="Race modes">
             {(['speed', 'english'] as const).map((m) => (

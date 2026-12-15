@@ -442,12 +442,19 @@ dialog button {
     font-size: 16px;
     padding: 14px 23px;
   }
-  body:has(input:focus) header,
-  body:has(input:focus) nav {
+  body:has(main[data-active='true']) header,
+  main[data-active='true'] nav {
     display: none;
   }
-  body:has(input:focus) .toolbar {
+  main[data-active='true'] .toolbar {
     margin: 8px 0;
+  }
+  main[data-active='true'] .sky {
+    height: 74px;
+    background-size: cover;
+  }
+  main[data-active='true'] .lane {
+    height: 52px;
   }
 }
 @media (max-width: 370px) {

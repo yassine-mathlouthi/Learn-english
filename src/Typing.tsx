@@ -52,7 +52,16 @@ export function Typing({
       </div>
       <div className="phrase" aria-hidden="true">
         {prefix}
-        <span className={prompt.answers ? 'blank' : ''}>
+        <span
+          className={prompt.answers ? 'blank' : ''}
+          style={
+            prompt.answers
+              ? {
+                  width: `${Math.max(9, ...prompt.answers.map((a) => a.length))}ch`,
+                }
+              : undefined
+          }
+        >
           <span className="done">{run.typed}</span>
           <span className={run.error ? 'cursor wrong' : 'cursor'}>
             {prompt.answers && !run.error ? '_' : target[cursor]}
