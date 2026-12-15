@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type RefObject } from 'react'
+import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { MapPin } from 'lucide-react'
 import { tracks } from './content'
 import './track.css'
@@ -15,6 +15,7 @@ export function move(car: HTMLDivElement | null, count: number) {
 type Props = {
   player: RefObject<HTMLDivElement | null>
   ghost: number[]
+  paceWpm: number
   start: number | null
   duration: number
   finished: boolean
@@ -22,28 +23,34 @@ type Props = {
 export const Track = memo(function Track({
   player,
   ghost,
+  paceWpm,
   start,
   duration,
   finished,
 }: Props) {
   const rival = useRef<HTMLDivElement>(null)
+  const timeline = useMemo(() => {
+    if (ghost.length) return ghost
+    const interval = 12000 / paceWpm
+    return Array.from({ length: Math.floor(duration / interval) }, (_, i) => (i + 1) * interval)
+  }, [ghost, paceWpm, duration])
   useEffect(() => {
     const car = rival.current
-    move(car, finished ? ghost.length : 0)
-    if (!ghost.length || start === null || finished) return
+    move(car, finished ? timeline.length : 0)
+    if (start === null || finished) return
     let index = 0
     let frame: number
     function playback() {
       const elapsed = Math.min(performance.now() - start!, duration)
       const previous = index
-      while (index < ghost.length && ghost[index] <= elapsed) index++
+      while (index < timeline.length && timeline[index] <= elapsed) index++
       if (index !== previous) move(car, index)
-      if (index < ghost.length && elapsed < duration)
+      if (index < timeline.length && elapsed < duration)
         frame = requestAnimationFrame(playback)
     }
     playback()
     return () => cancelAnimationFrame(frame)
-  }, [ghost, start, duration, finished])
+  }, [timeline, start, duration, finished])
   return (
     <section className="track" aria-label={track.name}>
       <div
@@ -67,8 +74,8 @@ export const Track = memo(function Track({
         <div className="lane">
           <div className="car rival" ref={rival}>
             <figure>
-              Ghost
-              <img alt="Personal best ghost" src="/ghost.png" />
+              {ghost.length ? 'Best ghost' : 'Pace ghost'}
+              <img alt={ghost.length ? 'Personal best ghost' : `${paceWpm} WPM pace ghost`} src="/ghost.png" />
             </figure>
           </div>
         </div>

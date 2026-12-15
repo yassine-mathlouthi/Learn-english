@@ -207,6 +207,7 @@ function App() {
           <Track
             player={player}
             ghost={ghost}
+            paceWpm={reviewing ? settings.practicePace : modes[mode].paceWpm}
             start={running ? start : null}
             duration={duration}
             finished={finished}
@@ -281,7 +282,8 @@ function App() {
           count as one word.
         </p>
         <p>
-          The silver ghost follows your best run in this mode. After a race,
+          The silver ghost sets a steady pace until you record a run, then
+          follows your personal best in this mode. After a race,
           practice missed words in full sentences for {settings.practiceSeconds}{' '}
           seconds. Practice doesn’t affect your record.
         </p>
