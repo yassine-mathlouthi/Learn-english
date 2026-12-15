@@ -273,6 +273,7 @@ function App() {
             paceWpm={paceWpm}
             start={running ? start : null}
             finishTime={finished ? elapsed : null}
+            ghostFinished={elapsed >= timeline.at(-1)!.ms}
           />
           {phase === 'countdown' && (
             <strong role="status" key={count}>

@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, type RefObject } from 'react'
 import type { Point } from './engine'
-import { MapPin } from 'lucide-react'
+import { MapPin, Trophy, Flag } from 'lucide-react'
 import { tracks } from './content'
 import './track.css'
 
@@ -19,6 +19,7 @@ type Props = {
   paceWpm: number
   start: number | null
   finishTime: number | null
+  ghostFinished: boolean
 }
 export const Track = memo(function Track({
   player,
@@ -27,6 +28,7 @@ export const Track = memo(function Track({
   paceWpm,
   start,
   finishTime,
+  ghostFinished,
 }: Props) {
   const rival = useRef<HTMLDivElement>(null)
   const finished = finishTime !== null
@@ -69,10 +71,17 @@ export const Track = memo(function Track({
           }}
         />
         <div className="guardrail" />
-        <span>
-          <MapPin size={15} />
-          {track.name}
-        </span>
+        {finished || ghostFinished ? (
+          <Standings
+            ghostFirst={ghostFinished}
+            tied={finishTime === timeline.at(-1)!.ms}
+          />
+        ) : (
+          <span>
+            <MapPin size={15} />
+            {track.name}
+          </span>
+        )}
       </div>
       <div className="road">
         <div className="lane">
@@ -99,6 +108,27 @@ export const Track = memo(function Track({
     </section>
   )
 })
+
+function Standings({
+  ghostFirst,
+  tied,
+}: {
+  ghostFirst: boolean
+  tied: boolean
+}) {
+  return (
+    <div className="standings" role="status" aria-label="Race standings">
+      <div className="ribbon">
+        <Trophy /> {tied ? 'Tie' : '1st Place'}{' '}
+        <b>{ghostFirst ? 'Ghost' : 'You'}</b>
+      </div>
+      <div className="ribbon">
+        <Flag /> {tied ? 'Tie' : '2nd Place'}{' '}
+        <b>{ghostFirst ? 'You' : 'Ghost'}</b>
+      </div>
+    </div>
+  )
+}
 
 function Vehicle({ rival }: { rival?: string }) {
   return (

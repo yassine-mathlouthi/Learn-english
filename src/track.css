@@ -38,6 +38,73 @@
 .sky span {
   position: relative;
 }
+.standings {
+  position: absolute;
+  inset: 0 0 10%;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  background: linear-gradient(90deg, transparent, #110f3080, transparent);
+}
+.ribbon {
+  --metal: #ffdc74;
+  display: flex;
+  align-items: center;
+  padding-left: 1.75em;
+  gap: 0.55em;
+  background: linear-gradient(110deg, #fff9 0%, transparent 40%), var(--metal);
+  color: #1b152b;
+  text-transform: uppercase;
+  font-size: clamp(13px, 1.4vw, 19px);
+  font-weight: 950;
+  font-style: italic;
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%, 4% 50%);
+  animation: rally-in 0.32s ease-out backwards;
+}
+.ribbon + .ribbon {
+  --metal: #c9c9df;
+  transform: translateX(-0.7em);
+  animation-delay: 0.09s;
+}
+.ribbon svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2.5;
+}
+.ribbon b {
+  width: 7em;
+  margin-left: 0.5em;
+  padding: 0.5em 1em;
+  background:
+    repeating-linear-gradient(
+        110deg,
+        #ffffff12 0 0.2em,
+        transparent 0.2em 0.4em
+      )
+      right/20% 100% no-repeat,
+    #18152c;
+  color: var(--metal);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+}
+@keyframes rally-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4em);
+  }
+}
+@media (max-width: 540px), (max-height: 600px) and (max-width: 650px) {
+  .standings {
+    gap: 3px;
+  }
+  .ribbon {
+    font-size: 11px;
+  }
+  .ribbon b {
+    padding-block: 0.36em;
+  }
+}
 .sky span,
 .car figure {
   display: flex;
