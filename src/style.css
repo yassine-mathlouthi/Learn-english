@@ -31,8 +31,6 @@ footer {
   gap: 6px 16px;
   margin-top: auto;
   padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
-  background: #101014e6;
-  border-top: 1px solid #282831;
   color: var(--muted);
   font-size: 13px;
 }
