@@ -80,7 +80,7 @@
   height: clamp(68px, 7vw, 86px);
   display: flex;
   align-items: center;
-  padding: 0 calc(5% + var(--car)) 0 4%;
+  padding: 0 calc(4% + var(--car)) 0 4%;
 }
 .car {
   width: 100%;
@@ -138,13 +138,15 @@
   transform-origin: right;
   opacity: 0;
 }
-.track[data-finished='true'] .landscape {
-  transform: translateX(-15%);
-}
+.track[data-finished='true'] .landscape,
 .track[data-racing='true'] .landscape {
   animation-name: pan;
   animation-timing-function: linear;
-  animation-fill-mode: forwards;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.track[data-finished='true'] .landscape {
+  animation-play-state: paused;
 }
 .track[data-racing='true'] .guardrail {
   animation: rail 2s linear infinite;
@@ -163,6 +165,11 @@
 }
 .track[data-racing='true'] .car:not([data-distance='0']) .vehicle::before {
   animation: exhaust 0.38s ease-in-out infinite alternate;
+}
+.track .car[data-distance='1'] .vehicle,
+.track .car[data-distance='1'] .wheel,
+.track[data-racing='true'] .car[data-distance='1'] .vehicle::before {
+  animation: none;
 }
 @keyframes pan {
   to {

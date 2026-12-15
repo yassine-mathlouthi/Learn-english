@@ -1,59 +1,58 @@
-import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
+import { memo, useEffect, useRef, type RefObject } from 'react'
+import type { Point } from './engine'
 import { MapPin } from 'lucide-react'
 import { tracks } from './content'
 import './track.css'
 
 export const track = tracks[0]
 
-export function move(car: HTMLDivElement | null, count: number) {
+export function move(car: HTMLDivElement | null, distance: number) {
   if (!car) return
-  // Keep increasing distance even for unusually fast runs.
-  car.style.transform = `translateX(${100 * (1 - Math.exp(-count / track.pace))}%)`
-  car.dataset.distance = String(count)
+  car.style.transform = `translateX(${100 * distance}%)`
+  car.dataset.distance = String(distance)
 }
 
 type Props = {
   player: RefObject<HTMLDivElement | null>
-  ghost: number[]
+  timeline: Point[]
+  personal: boolean
   paceWpm: number
   start: number | null
-  duration: number
-  finished: boolean
+  finishTime: number | null
 }
 export const Track = memo(function Track({
   player,
-  ghost,
+  timeline,
+  personal,
   paceWpm,
   start,
-  duration,
-  finished,
+  finishTime,
 }: Props) {
   const rival = useRef<HTMLDivElement>(null)
-  const timeline = useMemo(() => {
-    if (ghost.length) return ghost
-    const interval = 12000 / paceWpm
-    return Array.from(
-      { length: Math.floor(duration / interval) },
-      (_, i) => (i + 1) * interval,
-    )
-  }, [ghost, paceWpm, duration])
+  const finished = finishTime !== null
   useEffect(() => {
     const car = rival.current
-    move(car, finished ? timeline.length : 0)
-    if (start === null || finished) return
+    if (start === null) {
+      move(
+        car,
+        finishTime === null
+          ? 0
+          : (timeline.filter((p) => p.ms <= finishTime).at(-1)?.distance ?? 0),
+      )
+      return
+    }
     let index = 0
     let frame: number
     function playback() {
-      const elapsed = Math.min(performance.now() - start!, duration)
+      const elapsed = performance.now() - start!
       const previous = index
-      while (index < timeline.length && timeline[index] <= elapsed) index++
-      if (index !== previous) move(car, index)
-      if (index < timeline.length && elapsed < duration)
-        frame = requestAnimationFrame(playback)
+      while (index < timeline.length && timeline[index].ms <= elapsed) index++
+      if (index !== previous) move(car, timeline[index - 1].distance)
+      if (index < timeline.length) frame = requestAnimationFrame(playback)
     }
     playback()
     return () => cancelAnimationFrame(frame)
-  }, [timeline, start, duration, finished])
+  }, [timeline, start, finishTime])
   return (
     <section
       className="track"
@@ -66,7 +65,7 @@ export const Track = memo(function Track({
           className="landscape"
           style={{
             backgroundImage: `url(${track.landscape})`,
-            animationDuration: `${duration}ms`,
+            animationDuration: '60s',
           }}
         />
         <div className="guardrail" />
@@ -87,12 +86,10 @@ export const Track = memo(function Track({
         <div className="lane">
           <div className="car rival" ref={rival}>
             <figure>
-              {ghost.length ? 'Best ghost' : 'Pace ghost'}
+              {personal ? 'Best ghost' : 'Pace ghost'}
               <Vehicle
                 rival={
-                  ghost.length
-                    ? 'Personal best ghost'
-                    : `${paceWpm} WPM pace ghost`
+                  personal ? 'Personal best ghost' : `${paceWpm} WPM pace ghost`
                 }
               />
             </figure>

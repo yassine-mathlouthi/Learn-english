@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import {
@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { modes, settings, type Mode, type Prompt } from './content'
-import { newRun, practice, score } from './engine'
+import { course, newRun, paceGhost, practice, score } from './engine'
 import { best, load, save } from './storage'
 import { Track, track, move } from './Track'
 import { Typing } from './Typing'
@@ -26,15 +26,15 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 
-function key(mode: Mode) {
-  return `type-racing:${track.id}:${modes[mode].id}`
+function key(mode: Mode, offset: number) {
+  return `type-racing:${track.id}:${modes[mode].id}:${offset}:${modes[mode].phrases}`
 }
-const empty: number[] = []
 function App() {
   const [mode, setMode] = useState<Mode>('speed')
-  const [run, setRun] = useState(() => newRun(modes.speed.prompts))
-  const [ghost, setGhost] = useState(() => best(load(key('speed'))))
-  const [record, setRecord] = useState(ghost.length)
+  const [offset, setOffset] = useState(0)
+  const [run, setRun] = useState(() => newRun(course('speed', 0)))
+  const [ghost, setGhost] = useState(() => best(load(key('speed', 0))))
+  const [record, setRecord] = useState(ghost.at(-1)?.ms)
   const [reviewing, setReviewing] = useState(false)
   const [saved, setSaved] = useState(true)
   const [phase, setPhase] = useState<
@@ -51,10 +51,13 @@ function App() {
   const ready = phase === 'ready',
     finished = phase === 'finished',
     running = phase === 'running'
-  const duration =
-    (reviewing ? settings.practiceSeconds : settings.seconds) * 1000
+  const paceWpm = reviewing ? settings.practicePace : modes[mode].paceWpm
+  const timeline = useMemo(
+    () => (ghost.length ? ghost : paceGhost(run.prompts, paceWpm)),
+    [ghost, run, paceWpm],
+  )
   const stats = score(run, elapsed)
-  const seconds = Math.ceil((duration - elapsed) / 1000)
+  const seconds = Math.floor(elapsed / 1000)
   function beep(frequency: number) {
     const ctx = audio.current
     if (!ctx || ctx.state !== 'running') return
@@ -67,18 +70,31 @@ function App() {
     osc.start()
     osc.stop(ctx.currentTime + 0.23)
   }
-  function reset(next: Mode, review?: Prompt[]) {
+  function reset(
+    next: Mode,
+    review?: Prompt[],
+    index = next === mode ? offset : 0,
+  ) {
     setMode(next)
-    setRun(newRun(review ?? modes[next].prompts))
-    const leader = best(load(key(next)))
-    setRecord(leader.length)
-    setGhost(review ? empty : leader)
+    setOffset(index)
+    setRun(newRun(review ?? course(next, index)))
+    const leader = best(load(key(next, index)))
+    setRecord(leader.at(-1)?.ms)
+    setGhost(review ? [] : leader)
     setReviewing(!!review)
     setElapsed(0)
     setCount(settings.countdown)
     setStart(null)
     setPhase('ready')
     move(player.current, 0)
+  }
+  function finish(ms: number) {
+    setElapsed(ms)
+    setPhase('finished')
+    if (!reviewing) {
+      setSaved(save(key(mode, offset), run.progress))
+      setRecord(Math.min(record ?? Infinity, ms))
+    } else setSaved(true)
   }
   function begin(review?: Prompt[]) {
     reset(mode, review)
@@ -115,22 +131,12 @@ function App() {
         setCount(Math.ceil(-ms / 1000))
         return
       }
-      if (ms >= duration) {
-        clearInterval(timer)
-        setElapsed(duration)
-        setPhase('finished')
-        if (!reviewing) {
-          setSaved(save(key(mode), run.times))
-          setRecord(Math.max(ghost.length, run.times.length))
-        } else setSaved(true)
-        return
-      }
       setPhase('running')
       setElapsed(ms)
     }
     const timer = setInterval(tick, 100)
     return () => clearInterval(timer)
-  }, [start, finished, duration, reviewing, run, mode, ghost])
+  }, [start, finished])
   useEffect(() => {
     if (phase === 'countdown' || phase === 'running')
       input.current?.focus({ preventScroll: true })
@@ -149,7 +155,7 @@ function App() {
           <div className="best">
             <Trophy size={18} /> <span>Personal best</span>{' '}
             <b>
-              {record ? Math.round((record * 12) / settings.seconds) : '—'} WPM
+              {record === undefined ? '—' : `${(record / 1000).toFixed(2)}s`}
             </b>
           </div>
           <button
@@ -206,11 +212,11 @@ function App() {
         <div className="scene">
           <Track
             player={player}
-            ghost={ghost}
-            paceWpm={reviewing ? settings.practicePace : modes[mode].paceWpm}
+            timeline={timeline}
+            personal={ghost.length > 0}
+            paceWpm={paceWpm}
             start={running ? start : null}
-            duration={duration}
-            finished={finished}
+            finishTime={finished ? elapsed : null}
           />
           {phase === 'countdown' && (
             <strong role="status" key={count}>
@@ -224,7 +230,7 @@ function App() {
             player={player}
             run={run}
             start={running ? start : null}
-            duration={duration}
+            finish={finish}
             ready={ready}
             begin={() => begin()}
           />
@@ -255,7 +261,15 @@ function App() {
         {finished && (
           <Results
             run={run}
-            duration={duration}
+            duration={elapsed}
+            ghostTime={timeline.at(-1)!.ms}
+            next={() =>
+              reset(
+                mode,
+                undefined,
+                (offset + modes[mode].phrases) % modes[mode].prompts.length,
+              )
+            }
             saved={saved}
             again={() => begin()}
             review={() => begin(practice(run))}
@@ -273,8 +287,10 @@ function App() {
         </button>
         <h2>How to play</h2>
         <p>
-          Press Enter to start a {settings.seconds}-second race. Type the full
-          sentence in Speed Race, or just the missing words in English Race.
+          Press Enter to start. Complete {modes.speed.phrases} sentences in
+          Speed Race or fill {modes.english.phrases} blanks in English Race. The
+          clock tracks your time. You can finish even if the ghost crosses
+          first.
         </p>
         <p>
           Every correct character advances your car. Press Backspace after a
@@ -284,8 +300,8 @@ function App() {
         <p>
           The silver ghost sets a steady pace until you record a run, then
           follows your personal best in this mode. After a race, practice missed
-          words in full sentences for {settings.practiceSeconds} seconds.
-          Practice doesn’t affect your record.
+          words by completing the sentences you missed. Practice doesn’t affect
+          your record.
         </p>
         <p>Press Escape to exit a race.</p>
       </dialog>

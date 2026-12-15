@@ -8,7 +8,7 @@ type Props = {
   input: RefObject<HTMLInputElement | null>
   player: RefObject<HTMLDivElement | null>
   start: number | null
-  duration: number
+  finish: (ms: number) => void
   ready: boolean
   begin: () => void
 }
@@ -17,7 +17,7 @@ export function Typing({
   input,
   player,
   start,
-  duration,
+  finish,
   ready,
   begin,
 }: Props) {
@@ -29,9 +29,9 @@ export function Typing({
   function enter(char: string) {
     if (start === null) return
     const elapsed = performance.now() - start
-    if (elapsed >= duration) return
     typeCharacter(run, char, elapsed)
-    move(player.current, run.times.length)
+    move(player.current, run.progress.at(-1)?.distance ?? 0)
+    if (run.completed === run.prompts.length) finish(elapsed)
     refresh()
   }
   return (
@@ -40,8 +40,7 @@ export function Typing({
       onClick={() => (ready ? begin() : input.current?.focus())}
     >
       <div className="label">
-        <Keyboard size={19} /> Phrase{' '}
-        {String(run.completed + 1).padStart(2, '0')}
+        <Keyboard size={19} /> Phrase {run.completed + 1} / {run.prompts.length}
         <span role="status">
           {run.error
             ? 'Backspace to fix'

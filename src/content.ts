@@ -1,11 +1,9 @@
 export const settings = {
-  seconds: 60,
-  practiceSeconds: 30,
   countdown: 3,
   practicePace: 30,
 }
 export const tracks = [
-  { id: 'dusk-pass', name: 'Dusk Pass', landscape: '/dusk.png', pace: 350 },
+  { id: 'dusk-pass', name: 'Dusk Pass', landscape: '/dusk.png' },
 ]
 export type Prompt = { text: string; hint?: string; answers?: string[] }
 export type Mode = 'speed' | 'english'
@@ -13,6 +11,7 @@ type PhraseSet = {
   id: string
   name: string
   paceWpm: number
+  phrases: number
   prompts: Prompt[]
 }
 
@@ -46,12 +45,14 @@ export const modes: Record<Mode, PhraseSet> = {
     id: 'everyday-speed-v1',
     name: 'Speed Race',
     paceWpm: 40,
+    phrases: 3,
     prompts: sentences.map((text) => ({ text })),
   },
   english: {
     id: 'everyday-english-v1',
     name: 'English Race',
     paceWpm: 18,
+    phrases: 8,
     prompts: [
       blank(
         'We need to _ a decision by Friday.',

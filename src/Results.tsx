@@ -4,16 +4,34 @@ import { score, type Run } from './engine'
 type Props = {
   run: Run
   duration: number
+  ghostTime: number
+  next: () => void
   saved: boolean
   again: () => void
   review: () => void
   back: () => void
 }
-export function Results({ run, duration, saved, again, review, back }: Props) {
+export function Results({
+  run,
+  duration,
+  ghostTime,
+  next,
+  saved,
+  again,
+  review,
+  back,
+}: Props) {
   const { wpm, accuracy, completed } = score(run, duration)
   return (
     <section className="panel results" aria-live="polite">
-      <h2>Race complete</h2>
+      <h2>
+        {duration < ghostTime
+          ? 'You won!'
+          : duration === ghostTime
+            ? 'Dead heat!'
+            : 'Ghost won'}{' '}
+        · {(duration / 1000).toFixed(2)}s
+      </h2>
       <div className="summary">
         {wpm} WPM · {accuracy}% accuracy · {completed} phrases completed
       </div>
@@ -26,6 +44,7 @@ export function Results({ run, duration, saved, again, review, back }: Props) {
           <RotateCcw />
           Race again
         </button>
+        <button onClick={next}>Next phrases</button>
         {!!run.mistakes.size && (
           <button onClick={review}>
             <BookOpen />
