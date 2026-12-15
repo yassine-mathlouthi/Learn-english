@@ -19,7 +19,13 @@ type Props = {
   duration: number
   finished: boolean
 }
-export const Track = memo(function Track({ player, ghost, start, duration, finished }: Props) {
+export const Track = memo(function Track({
+  player,
+  ghost,
+  start,
+  duration,
+  finished,
+}: Props) {
   const rival = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const car = rival.current
@@ -32,18 +38,41 @@ export const Track = memo(function Track({ player, ghost, start, duration, finis
       const previous = index
       while (index < ghost.length && ghost[index] <= elapsed) index++
       if (index !== previous) move(car, index)
-      if (index < ghost.length && elapsed < duration) frame = requestAnimationFrame(playback)
+      if (index < ghost.length && elapsed < duration)
+        frame = requestAnimationFrame(playback)
     }
     playback()
     return () => cancelAnimationFrame(frame)
   }, [ghost, start, duration, finished])
-  return <section className="track" aria-label={track.name}>
-    <div className="sky" style={{ backgroundImage:`url(${track.landscape})` }}>
-      <span><MapPin size={15}/>{track.name}</span>
-    </div>
-    <div className="road">
-      <div className="lane"><div className="car" ref={player}><figure>You<img alt="Player car" src="/player.png"/></figure></div></div>
-      <div className="lane"><div className="car rival" ref={rival}><figure>Ghost<img alt="Personal best ghost" src="/ghost.png"/></figure></div></div>
-    </div>
-  </section>
+  return (
+    <section className="track" aria-label={track.name}>
+      <div
+        className="sky"
+        style={{ backgroundImage: `url(${track.landscape})` }}
+      >
+        <span>
+          <MapPin size={15} />
+          {track.name}
+        </span>
+      </div>
+      <div className="road">
+        <div className="lane">
+          <div className="car" ref={player}>
+            <figure>
+              You
+              <img alt="Player car" src="/player.png" />
+            </figure>
+          </div>
+        </div>
+        <div className="lane">
+          <div className="car rival" ref={rival}>
+            <figure>
+              Ghost
+              <img alt="Personal best ghost" src="/ghost.png" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 })
