@@ -5,6 +5,7 @@ import {
   Trophy,
   Volume2,
   VolumeX,
+  Music,
   CircleHelp,
   Timer,
   Gauge,
@@ -22,6 +23,7 @@ import { best, load, save } from './storage'
 import { Track, track, move } from './Track'
 import { Typing } from './Typing'
 import { Results } from './Results'
+import { useRaceAudio } from './audio'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
@@ -43,8 +45,7 @@ function App() {
   const [start, setStart] = useState<number | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [count, setCount] = useState(settings.countdown)
-  const [sound, setSound] = useState(true)
-  const audio = useRef<AudioContext | null>(null)
+  const audio = useRaceAudio(phase, count, start)
   const player = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const help = useRef<HTMLDialogElement>(null)
@@ -58,18 +59,6 @@ function App() {
   )
   const stats = score(run, elapsed)
   const seconds = Math.floor(elapsed / 1000)
-  function beep(frequency: number) {
-    const ctx = audio.current
-    if (!ctx || ctx.state !== 'running') return
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain()
-    osc.frequency.value = frequency
-    gain.gain.setValueAtTime(0.08, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start()
-    osc.stop(ctx.currentTime + 0.23)
-  }
   function reset(
     next: Mode,
     review?: Prompt[],
@@ -98,10 +87,7 @@ function App() {
   }
   function begin(review?: Prompt[]) {
     reset(mode, review)
-    if (sound && window.AudioContext) {
-      audio.current ??= new AudioContext()
-      void audio.current.resume()
-    }
+    audio.prepare()
     // Reveal the input before the tap ends so mobile keyboards can open on replay.
     flushSync(() => {
       setStart(performance.now() + settings.countdown * 1000)
@@ -141,9 +127,33 @@ function App() {
     if (phase === 'countdown' || phase === 'running')
       input.current?.focus({ preventScroll: true })
   }, [phase])
-  useEffect(() => {
-    if (sound && !ready) beep(finished ? 1046 : running ? 880 : 440)
-  }, [phase, count, sound])
+  function adjust(toggle: () => void) {
+    toggle()
+    if (!ready && !finished) input.current?.focus({ preventScroll: true })
+  }
+  const musicLabel = audio.music ? 'Mute music' : 'Enable music'
+  const soundLabel = audio.sound ? 'Mute all audio' : 'Enable audio'
+  const controls = (
+    <>
+      <button
+        className="icon"
+        disabled={!audio.sound}
+        aria-label={musicLabel}
+        title={musicLabel}
+        onClick={() => adjust(audio.toggleMusic)}
+      >
+        <Music className={audio.music ? '' : 'music-off'} />
+      </button>
+      <button
+        className="icon"
+        aria-label={soundLabel}
+        title={soundLabel}
+        onClick={() => adjust(audio.toggleSound)}
+      >
+        {audio.sound ? <Volume2 /> : <VolumeX />}
+      </button>
+    </>
+  )
   return (
     <>
       <header>
@@ -158,13 +168,7 @@ function App() {
               {record === undefined ? '—' : `${(record / 1000).toFixed(2)}s`}
             </b>
           </div>
-          <button
-            className="icon"
-            aria-label={sound ? 'Mute sound' : 'Enable sound'}
-            onClick={() => setSound(!sound)}
-          >
-            {sound ? <Volume2 /> : <VolumeX />}
-          </button>
+          {controls}
           <button
             className="icon"
             disabled={!ready && !finished}
@@ -231,6 +235,7 @@ function App() {
             run={run}
             start={running ? start : null}
             finish={finish}
+            feedback={audio.feedback}
             ready={ready}
             begin={() => begin()}
           />
@@ -254,6 +259,7 @@ function App() {
                   <X />
                   Exit
                 </button>
+                <div className="mobile-audio">{controls}</div>
               </>
             )}
           </div>
@@ -293,9 +299,9 @@ function App() {
           first.
         </p>
         <p>
-          Every correct character advances your car. After a typo, just type
-          the highlighted character to continue. Five correct characters
-          count as one word.
+          Every correct character advances your car. After a typo, just type the
+          highlighted character to continue. Five correct characters count as
+          one word.
         </p>
         <p>
           The silver ghost sets a steady pace until you record a run, then

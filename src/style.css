@@ -115,6 +115,13 @@ h1 i {
   padding: 9px;
   color: #cbcbd6;
 }
+.mobile-audio {
+  display: none;
+}
+.icon:disabled,
+.music-off {
+  opacity: 0.4;
+}
 .icon svg {
   width: 21px;
   height: 21px;
@@ -387,6 +394,19 @@ dialog button {
   }
 }
 @media (max-width: 540px) {
+  .mobile-audio {
+    display: flex;
+  }
+  .bar .best svg {
+    display: none;
+  }
+  .bar .best {
+    margin-right: 0;
+    padding-right: 4px;
+  }
+  .bar h1 {
+    font-size: 19px;
+  }
   .wrap {
     width: 93%;
   }

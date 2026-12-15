@@ -9,6 +9,7 @@ type Props = {
   player: RefObject<HTMLDivElement | null>
   start: number | null
   finish: (ms: number) => void
+  feedback: (event: 'shift' | 'error') => void
   ready: boolean
   begin: () => void
 }
@@ -18,6 +19,7 @@ export function Typing({
   player,
   start,
   finish,
+  feedback,
   ready,
   begin,
 }: Props) {
@@ -29,9 +31,12 @@ export function Typing({
   function enter(char: string) {
     if (start === null) return
     const elapsed = performance.now() - start
+    const completed = run.completed
     typeCharacter(run, char, elapsed)
     move(player.current, run.progress.at(-1)?.distance ?? 0)
     if (run.completed === run.prompts.length) finish(elapsed)
+    else if (run.error) feedback('error')
+    else if (run.completed !== completed) feedback('shift')
     refresh()
   }
   return (
