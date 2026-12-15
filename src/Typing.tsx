@@ -9,7 +9,7 @@ type Props = {
   player: RefObject<HTMLDivElement | null>
   start: number | null
   finish: (ms: number) => void
-  feedback: (event: 'shift' | 'error') => void
+  feedback: (event: 'key' | 'shift' | 'error') => void
   ready: boolean
   begin: () => void
 }
@@ -37,6 +37,7 @@ export function Typing({
     if (run.completed === run.prompts.length) finish(elapsed)
     else if (run.error) feedback('error')
     else if (run.completed !== completed) feedback('shift')
+    else if (char !== 'Backspace') feedback('key')
     refresh()
   }
   return (

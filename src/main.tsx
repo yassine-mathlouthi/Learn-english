@@ -25,11 +25,12 @@ import { Typing } from './Typing'
 import { Results } from './Results'
 import { useRaceAudio } from './audio'
 import FaultyTerminal from './FaultyTerminal'
+import LetterGlitch from './LetterGlitch'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 
-const RaceBackground = memo(function RaceBackground({ active }: { active: boolean }) {
+const IdleBackground = memo(function IdleBackground() {
   return (
     <FaultyTerminal
       className="race-background"
@@ -47,12 +48,13 @@ const RaceBackground = memo(function RaceBackground({ active }: { active: boolea
       curvature={0.1}
       vignette={0.25}
       dpr={0.75}
-      pause={active}
-      mouseReact={!active}
-      clickEffect={active ? 'none' : 'glitch'}
+      clickEffect="glitch"
     />
   )
 })
+
+const RacingLetters = memo(LetterGlitch)
+const letterColors = ['#ffffff', '#b99aff']
 
 function key(mode: Mode, offset: number) {
   return `type-racing:${track.id}:${modes[mode].id}:${offset}:${modes[mode].phrases}`
@@ -72,6 +74,9 @@ function App() {
   const [elapsed, setElapsed] = useState(0)
   const [count, setCount] = useState(settings.countdown)
   const audio = useRaceAudio(phase, count, start)
+  const pulse = useRef<
+    ((event: 'start' | 'key' | 'shift' | 'error') => void) | null
+  >(null)
   const player = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const help = useRef<HTMLDialogElement>(null)
@@ -85,6 +90,9 @@ function App() {
   )
   const stats = score(run, elapsed)
   const seconds = Math.floor(elapsed / 1000)
+  useEffect(() => {
+    if (running) pulse.current?.('start')
+  }, [running])
   function reset(
     next: Mode,
     review?: Prompt[],
@@ -182,7 +190,24 @@ function App() {
   )
   return (
     <>
-      <RaceBackground active={!ready && !finished} />
+      {ready || finished ? (
+        <IdleBackground />
+      ) : (
+        <RacingLetters
+          className="race-background"
+          aria-hidden="true"
+          pulseRef={pulse}
+          glitchColors={letterColors}
+          baseColor="#c7b8ff"
+          fontFamily="'JetBrains Mono Variable', monospace"
+          glitchAmount={0.35}
+          speed={0.75}
+          flow={0.5}
+          clickEffect="tear"
+          centerFade={0.6}
+          dpr={1}
+        />
+      )}
       <header>
         <div className="wrap bar">
           <h1>
@@ -262,7 +287,10 @@ function App() {
             run={run}
             start={running ? start : null}
             finish={finish}
-            feedback={audio.feedback}
+            feedback={(event) => {
+              pulse.current?.(event)
+              if (event !== 'key') audio.feedback(event)
+            }}
             ready={ready}
             begin={() => begin()}
           />
