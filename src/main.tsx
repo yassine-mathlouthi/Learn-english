@@ -283,9 +283,9 @@ function App() {
         </p>
         <p>
           The silver ghost sets a steady pace until you record a run, then
-          follows your personal best in this mode. After a race,
-          practice missed words in full sentences for {settings.practiceSeconds}{' '}
-          seconds. Practice doesn’t affect your record.
+          follows your personal best in this mode. After a race, practice missed
+          words in full sentences for {settings.practiceSeconds} seconds.
+          Practice doesn’t affect your record.
         </p>
         <p>Press Escape to exit a race.</p>
       </dialog>

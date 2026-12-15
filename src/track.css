@@ -5,10 +5,38 @@
   border: 1px solid var(--border);
 }
 .sky {
+  position: relative;
+  overflow: hidden;
   height: clamp(118px, 14vw, 176px);
   background-size: 100% 100%;
   image-rendering: pixelated;
   padding: 19px 24px;
+}
+.landscape {
+  position: absolute;
+  inset: 0 -18% 0 0;
+  background-size: inherit;
+  background-position: inherit;
+  image-rendering: pixelated;
+}
+.guardrail {
+  position: absolute;
+  inset: auto -144px 0 0;
+  height: 12%;
+  background:
+    linear-gradient(
+      #8a739c 0 12%,
+      #494267 12% 25%,
+      transparent 25% 62%,
+      #45415c 62% 80%,
+      #151424 80%
+    ),
+    repeating-linear-gradient(90deg, #ffb3bf 0 4px, transparent 4px 144px) 0
+      35% / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, #323048 0 4px, #131224 4px 48px);
+}
+.sky span {
+  position: relative;
 }
 .sky span,
 .car figure {
@@ -33,7 +61,7 @@
   position: absolute;
 }
 .road::before {
-  inset: 50% 0 auto;
+  inset: 50% -66px auto 0;
   height: 3px;
   background: repeating-linear-gradient(
     90deg,
@@ -65,8 +93,14 @@
   flex-direction: column;
   color: var(--accent);
   gap: 3px;
+  white-space: nowrap;
+}
+.vehicle {
+  position: relative;
+  width: 100%;
 }
 .car img {
+  display: block;
   width: 100%;
   image-rendering: pixelated;
   filter: drop-shadow(0 4px 2px #0d0c19);
@@ -74,8 +108,96 @@
 .rival figure {
   color: #c6c5d6;
 }
-.rival img {
+.rival .vehicle {
   opacity: 0.65;
+}
+.wheel {
+  position: absolute;
+  top: 61%;
+  left: 18%;
+  width: 9.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    currentColor 0deg 17deg,
+    transparent 17deg 90deg
+  );
+}
+.front {
+  left: 72.6%;
+}
+.vehicle::before {
+  content: '';
+  position: absolute;
+  top: 68%;
+  right: 96%;
+  height: 2px;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, currentColor);
+  box-shadow: 8px 5px 0 -0.5px currentColor;
+  transform-origin: right;
+  opacity: 0;
+}
+.track[data-finished='true'] .landscape {
+  transform: translateX(-15%);
+}
+.track[data-racing='true'] .landscape {
+  animation-name: pan;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.track[data-racing='true'] .guardrail {
+  animation: rail 2s linear infinite;
+}
+.track[data-racing='true'] .road::before {
+  animation: asphalt 0.55s linear infinite;
+}
+.track[data-racing='true'] .wheel {
+  animation: spin 0.44s linear infinite;
+}
+.track[data-racing='true'] .vehicle {
+  animation: suspension 0.48s ease-in-out infinite alternate;
+}
+.track[data-racing='true'] .rival .vehicle {
+  animation-delay: -0.3s;
+}
+.track[data-racing='true'] .car:not([data-distance='0']) .vehicle::before {
+  animation: exhaust 0.38s ease-in-out infinite alternate;
+}
+@keyframes pan {
+  to {
+    transform: translateX(-15%);
+  }
+}
+@keyframes rail {
+  to {
+    transform: translateX(-144px);
+  }
+}
+@keyframes asphalt {
+  to {
+    transform: translateX(-66px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes suspension {
+  to {
+    transform: translateY(-1.5px) rotate(-0.45deg);
+  }
+}
+@keyframes exhaust {
+  from {
+    opacity: 0.25;
+    transform: scaleX(0.55);
+  }
+  to {
+    opacity: 0.78;
+    transform: scaleX(1);
+  }
 }
 @media (max-width: 650px) {
   .sky {
@@ -89,6 +211,7 @@
   }
   .car figure {
     font-size: 10px;
+    letter-spacing: 0.05em;
   }
 }
 @media (max-width: 650px) and (max-height: 600px) {

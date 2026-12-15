@@ -1,10 +1,20 @@
-export const settings = { seconds: 60, practiceSeconds: 30, countdown: 3, practicePace: 30 }
+export const settings = {
+  seconds: 60,
+  practiceSeconds: 30,
+  countdown: 3,
+  practicePace: 30,
+}
 export const tracks = [
   { id: 'dusk-pass', name: 'Dusk Pass', landscape: '/dusk.png', pace: 350 },
 ]
 export type Prompt = { text: string; hint?: string; answers?: string[] }
 export type Mode = 'speed' | 'english'
-type PhraseSet = { id: string; name: string; paceWpm: number; prompts: Prompt[] }
+type PhraseSet = {
+  id: string
+  name: string
+  paceWpm: number
+  prompts: Prompt[]
+}
 
 const sentences = [
   'The road ahead was clear, and the city lights were fading in the distance.',

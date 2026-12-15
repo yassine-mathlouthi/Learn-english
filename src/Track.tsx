@@ -32,7 +32,10 @@ export const Track = memo(function Track({
   const timeline = useMemo(() => {
     if (ghost.length) return ghost
     const interval = 12000 / paceWpm
-    return Array.from({ length: Math.floor(duration / interval) }, (_, i) => (i + 1) * interval)
+    return Array.from(
+      { length: Math.floor(duration / interval) },
+      (_, i) => (i + 1) * interval,
+    )
   }, [ghost, paceWpm, duration])
   useEffect(() => {
     const car = rival.current
@@ -52,11 +55,21 @@ export const Track = memo(function Track({
     return () => cancelAnimationFrame(frame)
   }, [timeline, start, duration, finished])
   return (
-    <section className="track" aria-label={track.name}>
-      <div
-        className="sky"
-        style={{ backgroundImage: `url(${track.landscape})` }}
-      >
+    <section
+      className="track"
+      aria-label={track.name}
+      data-racing={start !== null}
+      data-finished={finished}
+    >
+      <div className="sky">
+        <div
+          className="landscape"
+          style={{
+            backgroundImage: `url(${track.landscape})`,
+            animationDuration: `${duration}ms`,
+          }}
+        />
+        <div className="guardrail" />
         <span>
           <MapPin size={15} />
           {track.name}
@@ -67,7 +80,7 @@ export const Track = memo(function Track({
           <div className="car" ref={player}>
             <figure>
               You
-              <img alt="Player car" src="/player.png" />
+              <Vehicle />
             </figure>
           </div>
         </div>
@@ -75,7 +88,13 @@ export const Track = memo(function Track({
           <div className="car rival" ref={rival}>
             <figure>
               {ghost.length ? 'Best ghost' : 'Pace ghost'}
-              <img alt={ghost.length ? 'Personal best ghost' : `${paceWpm} WPM pace ghost`} src="/ghost.png" />
+              <Vehicle
+                rival={
+                  ghost.length
+                    ? 'Personal best ghost'
+                    : `${paceWpm} WPM pace ghost`
+                }
+              />
             </figure>
           </div>
         </div>
@@ -83,3 +102,16 @@ export const Track = memo(function Track({
     </section>
   )
 })
+
+function Vehicle({ rival }: { rival?: string }) {
+  return (
+    <div className="vehicle">
+      <img
+        alt={rival ?? 'Player car'}
+        src={rival ? '/ghost.png' : '/player.png'}
+      />
+      <i className="wheel" />
+      <i className="wheel front" />
+    </div>
+  )
+}
