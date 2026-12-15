@@ -43,7 +43,7 @@ export function Typing({
         <Keyboard size={19} /> Phrase {run.completed + 1} / {run.prompts.length}
         <span role="status">
           {run.error
-            ? 'Backspace to fix'
+            ? `Type ${target[cursor] === ' ' ? 'Space' : `“${target[cursor]}”`} to fix`
             : prompt.answers
               ? 'Fill the blank'
               : 'Type the sentence'}
@@ -84,7 +84,7 @@ export function Typing({
         autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}
-        aria-label={`${prompt.text.replace('_', 'blank')} ${prompt.hint ?? ''} ${run.error ? 'Press Backspace to correct.' : ''}`}
+        aria-label={`${prompt.text.replace('_', 'blank')} ${prompt.hint ?? ''}`}
         defaultValue=" "
         tabIndex={ready ? -1 : 0}
         onPaste={(e) => e.preventDefault()}

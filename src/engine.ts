@@ -65,7 +65,6 @@ export function typeCharacter(run: Run, char: string, elapsed: number) {
   }
   if (char.length !== 1) return
   run.attempts++
-  if (run.error) return
   const prompt = current(run)
   const answers = options(prompt)
   const next = run.typed + char
@@ -78,6 +77,7 @@ export function typeCharacter(run: Run, char: string, elapsed: number) {
     )
     return
   }
+  run.error = false
   if (answers.includes(next)) {
     run.typed = ''
     run.completed++

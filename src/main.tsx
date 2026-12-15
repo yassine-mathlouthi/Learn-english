@@ -293,8 +293,8 @@ function App() {
           first.
         </p>
         <p>
-          Every correct character advances your car. Press Backspace after a
-          typo, then type the highlighted character. Five correct characters
+          Every correct character advances your car. After a typo, just type
+          the highlighted character to continue. Five correct characters
           count as one word.
         </p>
         <p>
