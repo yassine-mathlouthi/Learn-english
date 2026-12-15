@@ -174,7 +174,6 @@ const LetterGlitch = ({
   dpr,
   className = '',
   style = undefined,
-  pulseRef,
   ...rest
 }) => {
   const containerRef = useRef(null);
@@ -541,27 +540,6 @@ const LetterGlitch = ({
       ignite(center, 1, 0.08, 0.8, randomColor());
       if (settingsRef.current.clickEffect === 'burst') spawnRays(x, y);
       else spawnTear(x, y);
-    };
-
-    // Feed the existing cell animation directly, without a React render per key.
-    let side = 0;
-    if (pulseRef) pulseRef.current = event => {
-      if (reduce || !count || !visible || document.hidden) return;
-      if (event === 'start' || event === 'shift') {
-        for (const x of [0.02, 0.98]) spawnRays(canvas.width * x, canvas.height * 0.55);
-      } else {
-        const fromLeft = side++ % 2 === 0;
-        const x = fromLeft ? grid.cellW * 0.5 : canvas.width - grid.cellW * 0.5;
-        const y = canvas.height * (0.3 + Math.random() * 0.6);
-        if (event === 'error') spawnTear(x, y);
-        else {
-          for (let k = 0; k < 5; k++) {
-            const i = cellAt(x + (fromLeft ? 1 : -1) * k * grid.cellW, y);
-            if (i >= 0) ignite(i, 1 - k * 0.12, 0.09, 0.48, k ? 1 : 0, k * 0.025);
-          }
-        }
-      }
-      wake();
     };
 
     const stepWalkers = dt => {
@@ -933,7 +911,6 @@ const LetterGlitch = ({
 
     return () => {
       alive = false;
-      if (pulseRef) pulseRef.current = null;
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       resizeObserver.disconnect();
@@ -951,7 +928,7 @@ const LetterGlitch = ({
       gl.deleteProgram(program.program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [pulseRef]);
+  }, []);
 
   useEffect(() => {
     wakeRef.current?.();

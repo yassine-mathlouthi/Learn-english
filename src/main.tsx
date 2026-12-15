@@ -30,31 +30,24 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 
+const RacingTerminal = memo(FaultyTerminal)
 const IdleBackground = memo(function IdleBackground() {
   return (
-    <FaultyTerminal
+    <LetterGlitch
       className="race-background"
       aria-hidden="true"
-      tint="#b99aff"
-      glyphs="blocks"
-      scale={1.5}
-      digitSize={1.2}
-      timeScale={0.5}
-      brightness={0.75}
-      glow={0.5}
-      persistence={0.5}
-      mouseStrength={0.5}
-      mouseGlow={0.6}
-      curvature={0.1}
-      vignette={0.25}
-      dpr={0.75}
-      clickEffect="glitch"
+      glitchColors={['#ffffff', '#b99aff']}
+      baseColor="#c7b8ff"
+      fontFamily="'JetBrains Mono Variable', monospace"
+      glitchAmount={0.35}
+      speed={0.75}
+      flow={0.5}
+      clickEffect="tear"
+      centerFade={0.6}
+      dpr={1}
     />
   )
 })
-
-const RacingLetters = memo(LetterGlitch)
-const letterColors = ['#ffffff', '#b99aff']
 
 function key(mode: Mode, offset: number) {
   return `type-racing:${track.id}:${modes[mode].id}:${offset}:${modes[mode].phrases}`
@@ -193,19 +186,20 @@ function App() {
       {ready || finished ? (
         <IdleBackground />
       ) : (
-        <RacingLetters
+        <RacingTerminal
           className="race-background"
           aria-hidden="true"
           pulseRef={pulse}
-          glitchColors={letterColors}
-          baseColor="#c7b8ff"
-          fontFamily="'JetBrains Mono Variable', monospace"
-          glitchAmount={0.35}
-          speed={0.75}
-          flow={0.5}
-          clickEffect="tear"
-          centerFade={0.6}
-          dpr={1}
+          tint="#b99aff"
+          glyphs="blocks"
+          scale={1.5}
+          digitSize={1.2}
+          timeScale={0.3}
+          brightness={0.75}
+          mouseStrength={0.5}
+          curvature={0.1}
+          dpr={0.75}
+          clickEffect="glitch"
         />
       )}
       <header>

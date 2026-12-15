@@ -526,6 +526,7 @@ export default function FaultyTerminal({
   dpr = 0,
   className = '',
   style = undefined,
+  pulseRef,
   ...rest
 }) {
   const containerRef = useRef(null);
@@ -613,6 +614,7 @@ export default function FaultyTerminal({
     let clickIndex = 0;
     let clock = 0;
     let hover = 0;
+    let acceleration = 0;
     let current = 0;
     let fresh = true;
     const seedOffset = settingsRef.current.variation;
@@ -752,7 +754,8 @@ export default function FaultyTerminal({
       const dt = last ? clamp((now - last) / 1000, 0.001, 1 / 20) : 1 / 60;
       last = now;
       clock += dt;
-      if (!s.pause && !reduce) iTime += dt * s.timeScale;
+      if (!s.pause && !reduce) iTime += dt * (s.timeScale + acceleration);
+      acceleration *= Math.exp(-dt * 4);
       const targetX = pointer.inside ? pointer.x : 0.5;
       const targetY = pointer.inside ? pointer.y : 0.5;
       const follow = 1 - Math.exp(-dt / (pointer.inside ? 0.19988 : 0.6));
@@ -803,16 +806,25 @@ export default function FaultyTerminal({
       if (inside || was) wake();
     };
 
-    const onPointerDown = event => {
-      const s = settingsRef.current;
-      const { x, y, inside } = locate(event);
-      if (!inside || reduce || !s.clickEffect) return;
+    const glitch = (x,y) => {
       const o = clickIndex * 4;
       clicks[o] = x;
       clicks[o + 1] = y;
       clicks[o + 2] = clock;
       clicks[o + 3] = 1;
       clickIndex = (clickIndex + 1) % MAX_CLICKS;
+      wake();
+    };
+
+    const onPointerDown = event => {
+      const { x, y, inside } = locate(event);
+      if (inside && !reduce && settingsRef.current.clickEffect) glitch(x,y);
+    };
+
+    if (pulseRef) pulseRef.current = event => {
+      if (reduce || !visible || document.hidden) return;
+      if (event === 'error') glitch(0.5, 0.25);
+      else acceleration = event === 'key' ? Math.min(0.65, acceleration + 0.25) : 1.5;
       wake();
     };
 
@@ -841,6 +853,7 @@ export default function FaultyTerminal({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      if (pulseRef) pulseRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -857,7 +870,7 @@ export default function FaultyTerminal({
       gl.deleteProgram(mainShader.program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [pulseRef]);
 
   useEffect(() => {
     wakeRef.current?.();
