@@ -1,0 +1,41 @@
+name: Publish Type Racing container
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/yassine-mathlouthi/type-racing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build and test the container
+        run: |
+          docker build -t "$IMAGE:$GITHUB_REF_NAME" .
+          docker run -d -p 127.0.0.1:8080:80 "$IMAGE:$GITHUB_REF_NAME"
+          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/ | grep -F '<title>Type Racing</title>'
+      - name: Publish to GitHub Packages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+          if [ "$PRERELEASE" = false ]; then
+            docker tag "$IMAGE:$GITHUB_REF_NAME" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi

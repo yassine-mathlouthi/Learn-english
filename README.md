@@ -25,6 +25,18 @@ Review your time, words per minute (WPM), accuracy, and missed words. Select **P
 | :---: | :---: | :---: |
 | ![Countdown at two seconds before the race](docs/screenshots/countdown.png) | ![Speed Race finish with 45 WPM and 84% accuracy](docs/screenshots/speed-results.png) | ![English Race finish with eight phrases completed and six words to review](docs/screenshots/english-results.png) |
 
+## Releases and packages
+
+Download the site ZIP from the [latest release](https://github.com/yassine-mathlouthi/Learn-english/releases/latest). Extract it and serve the folder containing `index.html` at the root of a static web server.
+
+To run the [Docker image](https://github.com/yassine-mathlouthi/Learn-english/pkgs/container/type-racing), use:
+
+```sh
+docker run --rm -p 8080:80 ghcr.io/yassine-mathlouthi/type-racing:latest
+```
+
+Open `http://localhost:8080` to play.
+
 ## Run locally
 
 Type Racing uses React 19, TypeScript, and Vite. Install Node.js 22.12+ and npm, then run:

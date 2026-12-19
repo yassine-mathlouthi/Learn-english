@@ -1,5 +1,7 @@
 {
   "name": "type-racing",
+  "version": "1.0.0",
+  "description": "A pixel-art typing game for practicing English vocabulary and racing your personal best.",
   "private": true,
   "type": "module",
   "scripts": {
