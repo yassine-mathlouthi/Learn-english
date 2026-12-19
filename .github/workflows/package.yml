@@ -3,6 +3,11 @@ name: Publish Type Racing container
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable release tag to publish
+        required: true
 
 permissions:
   contents: read
@@ -13,9 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/yassine-mathlouthi/type-racing
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -25,17 +32,18 @@ jobs:
       - run: npm run build
       - name: Build and test the container
         run: |
-          docker build -t "$IMAGE:$GITHUB_REF_NAME" .
-          docker run -d -p 127.0.0.1:8080:80 "$IMAGE:$GITHUB_REF_NAME"
-          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/ | grep -F '<title>Type Racing</title>'
+          docker build -t "$IMAGE:$TAG" .
+          docker run -d -p 127.0.0.1:8080:80 "$IMAGE:$TAG"
+          curl -fsS --retry 5 --retry-all-errors -o /tmp/site.html http://127.0.0.1:8080/
+          grep -F '<title>Type Racing</title>' /tmp/site.html
       - name: Publish to GitHub Packages
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$IMAGE:$GITHUB_REF_NAME"
-          if [ "$PRERELEASE" = false ]; then
-            docker tag "$IMAGE:$GITHUB_REF_NAME" "$IMAGE:latest"
+          docker push "$IMAGE:$TAG"
+          if [ "$PRERELEASE" != true ]; then
+            docker tag "$IMAGE:$TAG" "$IMAGE:latest"
             docker push "$IMAGE:latest"
           fi
